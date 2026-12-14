@@ -831,6 +831,9 @@ document.addEventListener('change', async ev => {
         if (r.tplAdded.length) lines.push('Thêm lịch cố định: ' + r.tplAdded.join(', '));
         if (r.tplUpdated.length) lines.push('Sửa lịch cố định: ' + r.tplUpdated.join(', '));
         if (r.tplRemoved.length) lines.push('Bỏ lịch cố định: ' + r.tplRemoved.join(', '));
+        if (r.moved) lines.push(`Đổi nguồn ${r.moved} khoản chi / thu`);
+        if (r.repaid) lines.push(`Đổi nguồn trả ${r.repaid} khoản cố định`);
+        if (r.adjAdded) lines.push(`Thêm ${r.adjAdded} dòng chỉnh số dư (chuyển giữa các tài khoản, chênh lệch nhỏ)`);
         if (r.fixedDeleted) lines.push(`Xoá ${r.fixedDeleted} khoản cố định lẻ chưa trả`);
         if (await confirmAction(pack.label || 'Nhập dữ liệu?', lines.join('\n') + '\n\nNên tải backup trước khi nhập.', 'Nhập')) if (commit(r.db)) { render(); toast('Đã nhập xong 🐶'); }
         return;

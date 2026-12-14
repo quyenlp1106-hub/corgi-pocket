@@ -434,6 +434,12 @@ export function applyPack(db, pack, makeId, nowIso) {
     for (const f of next.fixed) if (open(f)) Object.assign(f, {type: cur.type, name: cur.name, amount: cur.amount, due: dueDate(f.due.slice(0, 7), cur.day)});
     r.tplUpdated.push(cur.name);
   }
+  // Sửa nguồn trả: khoản chi / thu đã có (setSource), khoản cố định đã trả (fixedPaid), chỉnh số dư kèm ghi chú (adjustments)
+  Object.assign(r, {moved: 0, repaid: 0, adjAdded: 0});
+  const srcOf = n => { const x = byName(n); if (!x) throw Error(`Không tìm thấy nguồn “${n}”.`); return x; };
+  for (const m of pack.setSource || []) { const x = next.expenses.find(e => e.id === m.id) || next.incomes.find(i => i.id === m.id); if (x && x.sourceId !== srcOf(m.source).id) { x.sourceId = srcOf(m.source).id; r.moved++; } }
+  for (const m of pack.fixedPaid || []) { const f = next.fixed.find(x => x.id === m.id); if (f && f.paid) { Object.assign(f, {paidFrom: null, paidSplit: m.split.map(p => ({sourceId: srcOf(p.source).id, amount: p.amount}))}); r.repaid++; } }
+  for (const a of pack.adjustments || []) if (!next.adjustments.some(x => x.id === a.id)) { next.adjustments.push({id: a.id, sourceId: srcOf(a.source).id, date: a.date, at: nowIso, amount: a.amount, note: a.note || ''}); r.adjAdded++; }
   validateDB(next);
   return {db: next, ...r};
 }
