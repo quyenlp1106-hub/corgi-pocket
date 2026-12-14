@@ -1,4 +1,4 @@
-import {moneyInput, formatMoney, shares, debt, totals, monthOf, outstanding, closePeriod, undoPeriod, transferOf, generateFixed, debtRemaining, dueDate, freshDB, validateDB, migrateDB, cashflow, wallet, balance, upcoming, buildICS, isConfigured, mergeImport, applyPack, sourceInUse, dateValid, csvCell, paidParts, syncFixedShare, FIXED_TYPES, SOURCE_KINDS, isCredit} from './core.js';
+import {moneyInput, formatMoney, shares, debt, totals, monthOf, outstanding, closePeriod, undoPeriod, transferOf, generateFixed, debtRemaining, dueDate, freshDB, validateDB, migrateDB, cashflow, wallet, balance, upcoming, buildICS, isConfigured, mergeImport, applyPack, sourceInUse, dateValid, csvCell, paidParts, cardSourceOf, sourceLedger, syncFixedShare, FIXED_TYPES, SOURCE_KINDS, isCredit} from './core.js';
 
 const KEY = 'corgi-pocket-v1:' + new URL('./', location.href).pathname;
 const $ = (s, r = document) => r.querySelector(s);
@@ -26,7 +26,7 @@ const incomeIcon = c => (INCOME_ICON.find(([re]) => re.test(c)) || [, '＋'])[1]
 
 let db = freshDB(), loadError = false;
 try { const raw = localStorage.getItem(KEY); if (raw) db = migrateDB(JSON.parse(raw)); } catch { loadError = true; }
-let page = 'home', month = today().slice(0, 7), selected = today(), fixedMonth = month, fixedType = 'all', nhiScope = 'all', flowMonth = month, flowTab = 'out', flowRange = 'month', flowFrom = '', flowTo = '', flowLimit = 100;
+let page = 'home', month = today().slice(0, 7), selected = today(), fixedMonth = month, fixedType = 'all', nhiScope = 'all', flowMonth = month, flowTab = 'out', flowRange = 'month', flowFrom = '', flowTo = '', flowSource = 'all', flowLimit = 100;
 
 // ---------- lưu trữ ----------
 let toastTimer;
@@ -289,8 +289,17 @@ function flowLedgerHTML() {
   const order = (a, b) => b.date.localeCompare(a.date) || (b.createdAt || '').localeCompare(a.createdAt || '');
   const moves = db.settlements.filter(x => transferOf(x)).map(x => ({kind: 'settle', x, date: ymd(new Date(x.at)), createdAt: x.at, amount: Math.abs(transferOf(x)), out: transferOf(x) < 0})).filter(inSpan);
   const fixedPaid = db.fixed.filter(f => f.paid && f.amount && f.paidDate && !db.expenses.some(e => e.fixedId === f.id)).map(f => ({kind: 'fixed', f, date: f.paidDate, createdAt: f.paidAt, amount: f.amount})).filter(inSpan);
-  const outs = [...db.expenses.filter(e => e.kind !== 'opening' && inSpan(e)), ...moves.filter(m => m.out), ...fixedPaid].sort(order), ins = [...db.incomes.filter(inSpan), ...moves.filter(m => !m.out)].sort(order);
+  let outs = [...db.expenses.filter(e => e.kind !== 'opening' && inSpan(e)), ...moves.filter(m => m.out), ...fixedPaid].sort(order), ins = [...db.incomes.filter(inSpan), ...moves.filter(m => !m.out)].sort(order);
+  if (flowSource !== 'all' && !source(flowSource)) flowSource = 'all';
+  let srcSum = '';
+  if (flowSource !== 'all') {
+    const L = sourceLedger(db, flowSource, from, to), item = r => r.kind === 'settle' ? {kind: 'settle', x: r.ref, date: r.date, createdAt: r.ref.at, amount: Math.abs(r.amount), out: r.amount < 0} : r.kind === 'fixed' ? {kind: 'fixed', f: r.ref, date: r.date, createdAt: r.ref.paidAt, amount: -r.amount} : r.kind === 'reimburse' ? null : {...r.ref, amount: Math.abs(r.amount)};
+    outs = L.rows.filter(r => r.amount < 0).map(item).filter(Boolean).sort(order); ins = L.rows.filter(r => r.amount > 0).map(item).filter(Boolean).sort(order);
+    const x = source(flowSource), cr = isCredit(x.kind);
+    srcSum = `<div class="ledger-total"><span>${esc(sourceLabel(x))}: ${cr ? 'Đã tiêu / trả' : 'Chi / Thu'}</span><b><span class="red">−${fmt(L.out)}</span> · <span class="green">+${fmt(L.in)}</span></b></div>`;
+  }
   const list = flowTab === 'out' ? outs : ins, total = list.reduce((t, x) => t + x.amount, 0);
+  const srcOpt = [['all', 'Tất cả nguồn'], ...db.sources.map(x => [x.id, sourceLabel(x)])].map(([v, l]) => `<option value="${v}" ${flowSource === v ? 'selected' : ''}>${esc(l)}</option>`).join('');
   const mine = flowTab === 'out' ? outs.filter(e => e.payer === 'a' || e.kind === 'settle' || e.kind === 'fixed').reduce((t, e) => t + e.amount, 0) : 0;
   const opt = (v, l) => `<option value="${v}" ${flowRange === v ? 'selected' : ''}>${l}</option>`;
   let rows = '', last = '';
@@ -302,6 +311,8 @@ function flowLedgerHTML() {
   return `<section class="panel ledger" id="ledger"><div class="panel-head"><h2>🧾 Tra cứu thu chi</h2></div>
     <div class="segment"><button data-flowtab="out" class="${flowTab === 'out' ? 'on' : ''}">Khoản chi<small>${outs.length}</small></button><button data-flowtab="in" class="${flowTab === 'in' ? 'on' : ''}">Khoản thu<small>${ins.length}</small></button></div>
     <label class="ledger-range">Thời gian<select id="flowRange">${opt('month', 'Theo tháng đang xem (' + monthName(flowMonth) + ')')}${opt('7', '7 ngày gần nhất')}${opt('30', '30 ngày gần nhất')}${opt('90', '3 tháng gần nhất')}${opt('all', 'Toàn bộ')}${opt('custom', 'Tự chọn từ ngày – đến ngày')}</select></label>
+    <label class="ledger-range">Nguồn tiền<select id="flowSource">${srcOpt}</select></label>
+    ${srcSum}
     ${flowRange === 'custom' ? `<div class="form-row"><label>Từ ngày<input type="date" id="flowFrom" value="${flowFrom}"></label><label>Đến ngày<input type="date" id="flowTo" value="${flowTo}"></label></div>` : ''}
     <div class="ledger-total"><span>${esc(label)} · ${list.length} khoản</span><b class="${flowTab === 'out' ? 'red' : 'green'}">${flowTab === 'out' ? '−' : '+'}${fmt(total)}</b></div>
     ${flowTab === 'out' && list.length && mine !== total ? `<p class="hint">Trong đó ${esc(N().a)} trả ${fmt(mine)}, ${esc(N().b)} trả ${fmt(total - mine)}. Đã gồm khoản quẹt thẻ / trả sau và khoản trả cố định.</p>` : ''}
@@ -547,9 +558,10 @@ $('#sourceSetForm').onsubmit = ev => {
 
 // ---------- trả khoản cố định: số tiền thực tế + 1–3 nguồn ----------
 const P = () => $('#payForm').elements;
-const cashSources = () => db.sources.filter(x => !isCredit(x.kind));
+// Nguồn trả khoản cố định: tiền thật trước, thẻ / trả sau sau cùng; không cho chọn chính thẻ đang được trả
+const paySources = () => { const f = db.fixed.find(r => r.id === P().fid.value), self = f?.type === 'card' ? cardSourceOf(db, f)?.id : null; return [...db.sources.filter(x => !isCredit(x.kind)), ...db.sources.filter(x => isCredit(x.kind))].filter(x => x.id !== self); };
 function payRowHTML(sourceId = '', amount = '') {
-  return `<div class="pay-row"><select name="src" aria-label="Nguồn tiền">${cashSources().map(x => `<option value="${x.id}" ${x.id === sourceId ? 'selected' : ''}>${esc(sourceLabel(x))}</option>`).join('')}</select><input name="part" inputmode="decimal" placeholder="Số tiền" value="${esc(amount)}" autocomplete="off"><button type="button" class="icon-btn" data-pay-del aria-label="Bỏ nguồn này">×</button></div>`;
+  return `<div class="pay-row"><select name="src" aria-label="Nguồn tiền">${paySources().map(x => `<option value="${x.id}" ${x.id === sourceId ? 'selected' : ''}>${esc(sourceLabel(x))}${isCredit(x.kind) ? ' (tiêu trước, trả sau)' : ''}</option>`).join('')}</select><input name="part" inputmode="decimal" placeholder="Số tiền" value="${esc(amount)}" autocomplete="off"><button type="button" class="icon-btn" data-pay-del aria-label="Bỏ nguồn này">×</button></div>`;
 }
 function readPay() {
   const x = P(), amount = moneyInput(x.amount.value), rows = $$('#payRows .pay-row').map(r => ({sourceId: r.querySelector('select').value, raw: r.querySelector('input').value.trim()}));
@@ -583,7 +595,7 @@ function openPay(id) {
 $('#payForm').addEventListener('input', drawPay);
 $('#payForm').addEventListener('change', drawPay);
 $('#payForm').addEventListener('click', ev => {
-  if (ev.target.id === 'payAddRow') { const used = $$('#payRows select').map(s => s.value), next = cashSources().find(x => !used.includes(x.id)); $('#payRows').insertAdjacentHTML('beforeend', payRowHTML(next?.id)); drawPay(); }
+  if (ev.target.id === 'payAddRow') { const used = $$('#payRows select').map(s => s.value), next = paySources().find(x => !used.includes(x.id)); $('#payRows').insertAdjacentHTML('beforeend', payRowHTML(next?.id)); drawPay(); }
   if (ev.target.dataset.payDel !== undefined) { ev.target.closest('.pay-row').outerHTML = ''; drawPay(); }
 });
 $('#payForm').onsubmit = ev => {
@@ -800,6 +812,7 @@ document.addEventListener('toggle', ev => { if (ev.target.classList?.contains('d
 document.addEventListener('change', async ev => {
   const t = ev.target;
   if (t.id === 'nhiScope') { nhiScope = t.value; return render(); }
+  if (t.id === 'flowSource') { flowSource = t.value; flowLimit = 100; return render(); }
   if (t.id === 'flowRange') { flowRange = t.value; flowLimit = 100; return render(); }
   if (t.id === 'flowFrom' || t.id === 'flowTo') { if (t.id === 'flowFrom') flowFrom = t.value; else flowTo = t.value; flowLimit = 100; return render(); }
   if (t.id === 'importFile') {

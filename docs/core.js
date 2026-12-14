@@ -187,6 +187,7 @@ export function balance(db, s) {
   if (isCredit(s.kind)) {
     for (const e of db.expenses) if (e.kind !== 'opening' && e.payer === 'a' && e.sourceId === s.id && from(e.date, e.createdAt)) n += e.amount;
     for (const f of db.fixed) if (f.paid && from(f.paidDate, f.paidAt) && f.type === 'card' && cardSourceOf(db, f)?.id === s.id) n -= f.amount;
+    for (const f of db.fixed) if (f.paid && from(f.paidDate, f.paidAt)) for (const p of paidParts(f)) if (p.sourceId === s.id) n += p.amount; // trả khoản cố định bằng thẻ / trả sau = tăng dư nợ
     return n + adj;
   }
   for (const i of db.incomes) if (i.sourceId === s.id && from(i.date, i.createdAt)) n += i.amount;
@@ -195,6 +196,17 @@ export function balance(db, s) {
   for (const x of db.settlements) if (x.via === s.id && from(localDate(x.at), x.at)) n += transferOf(x);
   for (const x of db.reimbursements) if (x.via === s.id && from(localDate(x.at), x.at)) n += x.amount;
   return n + adj;
+}
+// Tra cứu thu chi theo 1 nguồn: trả về các dòng {date, amount (+thu / −chi), kind, ref} trong khoảng [from, to]
+export function sourceLedger(db, sourceId, from, to) {
+  const ok = d => d && d >= from && d <= to, rows = [];
+  for (const i of db.incomes) if (i.sourceId === sourceId && ok(i.date)) rows.push({date: i.date, amount: i.amount, kind: 'income', ref: i});
+  for (const e of db.expenses) if (e.kind !== 'opening' && e.payer === 'a' && e.sourceId === sourceId && ok(e.date)) rows.push({date: e.date, amount: -e.amount, kind: 'expense', ref: e});
+  for (const f of db.fixed) if (f.paid && ok(f.paidDate) && !db.expenses.some(e => e.fixedId === f.id)) for (const p of paidParts(f)) if (p.sourceId === sourceId) rows.push({date: f.paidDate, amount: -p.amount, kind: 'fixed', ref: f});
+  for (const x of db.settlements) { const t = transferOf(x); if (t && x.via === sourceId && ok(localDate(x.at))) rows.push({date: localDate(x.at), amount: t, kind: 'settle', ref: x}); }
+  for (const x of db.reimbursements) if (x.via === sourceId && ok(localDate(x.at))) rows.push({date: localDate(x.at), amount: x.amount, kind: 'reimburse', ref: x});
+  const inn = rows.filter(r => r.amount > 0).reduce((t, r) => t + r.amount, 0), out = rows.filter(r => r.amount < 0).reduce((t, r) => t - r.amount, 0);
+  return {rows, in: inn, out, net: inn - out};
 }
 export function wallet(db, todayStr) {
   const month = todayStr.slice(0, 7), rows = [];
@@ -256,7 +268,7 @@ const localDate = iso => { const d = new Date(iso); return `${d.getFullYear()}-$
 export function cashflow(db, month) {
   const src = id => db.sources.find(x => x.id === id);
   const inMonth = d => d.slice(0, 7) === month;
-  const r = {income: 0, incomeBy: {}, fromNhi: 0, fromCompany: 0, toNhi: 0, spend: 0, spendBy: {}, credit: 0, immediate: 0, fixedPaid: 0, fixedBy: {}, cashIn: 0, cashOut: 0, net: 0};
+  const r = {income: 0, incomeBy: {}, fromNhi: 0, fromCompany: 0, toNhi: 0, spend: 0, spendBy: {}, credit: 0, immediate: 0, fixedPaid: 0, fixedCredit: 0, fixedBy: {}, cashIn: 0, cashOut: 0, net: 0};
   for (const i of db.incomes) if (inMonth(i.date)) { r.income += i.amount; r.incomeBy[i.category] = (r.incomeBy[i.category] || 0) + i.amount; }
   for (const s of db.settlements) if (inMonth(localDate(s.at))) { const t = transferOf(s); if (t > 0) r.fromNhi += t; else r.toNhi -= t; }
   for (const x of db.reimbursements) if (!x.closeOut && inMonth(localDate(x.at))) r.fromCompany += x.amount;
@@ -266,9 +278,12 @@ export function cashflow(db, month) {
     r.spend += e.amount; r.spendBy[key] = (r.spendBy[key] || 0) + e.amount;
     if (isCredit(src(e.sourceId)?.kind)) r.credit += e.amount; else r.immediate += e.amount;
   }
-  for (const f of db.fixed) if (f.paid && inMonth(f.paidDate)) { r.fixedPaid += f.amount; r.fixedBy[f.type] = (r.fixedBy[f.type] || 0) + f.amount; }
+  for (const f of db.fixed) if (f.paid && inMonth(f.paidDate)) {
+    r.fixedPaid += f.amount; r.fixedBy[f.type] = (r.fixedBy[f.type] || 0) + f.amount;
+    for (const p of paidParts(f)) if (isCredit(src(p.sourceId)?.kind)) r.fixedCredit += p.amount; // trả bằng thẻ / trả sau: chưa ra tiền thật
+  }
   r.cashIn = r.income + r.fromNhi + r.fromCompany;
-  r.cashOut = r.immediate + r.fixedPaid + r.toNhi;
+  r.cashOut = r.immediate + r.fixedPaid - r.fixedCredit + r.toNhi;
   r.net = r.cashIn - r.cashOut;
   return r;
 }
