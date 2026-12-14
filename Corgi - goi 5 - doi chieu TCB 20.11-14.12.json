@@ -1,0 +1,434 @@
+{
+ "corgiImport": 2,
+ "label": "Gói 5 · Đối chiếu sao kê TCB, ACB và số dư thẻ đến 14/12",
+ "incomes": [
+  {
+   "id": "rc1214-i1",
+   "date": "2026-11-28",
+   "description": "Lãi tiền gửi TCB 016 tháng 11",
+   "amount": 98,
+   "category": "Thu nhập khác",
+   "note": "Sao kê TCB 20/11–14/12",
+   "source": "TCB 016"
+  },
+  {
+   "id": "rc1214-i2",
+   "date": "2026-11-28",
+   "description": "Lãi tiền gửi TCB 990 tháng 11",
+   "amount": 434,
+   "category": "Thu nhập khác",
+   "note": "Sao kê TCB 20/11–14/12",
+   "source": "TCB 990"
+  },
+  {
+   "id": "rc1214-i3",
+   "date": "2026-12-05",
+   "description": "Lãi sinh lời tự động TCB 990 tháng 11",
+   "amount": 4317,
+   "category": "Thu nhập khác",
+   "note": "Sao kê TCB 20/11–14/12",
+   "source": "TCB 990"
+  }
+ ],
+ "expenses": [
+  {
+   "id": "rc1214-e1",
+   "date": "2026-11-30",
+   "description": "Công ty du lịch Anh N… (ACB 28100851)",
+   "category": "Du lịch Đà Nẵng",
+   "amount": 20000,
+   "note": "Sao kê TCB 016 30/11, cần xem lại",
+   "source": "TCB 016",
+   "review": true,
+   "payer": "a",
+   "split": "a",
+   "custom": 0,
+   "settlementId": null,
+   "reimburseId": null
+  },
+  {
+   "id": "rc1214-e2",
+   "date": "2026-12-13",
+   "description": "Sub Anthropic",
+   "category": "Khác",
+   "amount": 583053,
+   "note": "Bổ sung theo đối chiếu số dư thẻ 14/12",
+   "source": "Techcombank",
+   "review": false,
+   "payer": "a",
+   "split": "a",
+   "custom": 0,
+   "settlementId": null,
+   "reimburseId": null
+  },
+  {
+   "id": "rc1214-e3",
+   "date": "2026-12-10",
+   "description": "Sub Apple (FPT Play)",
+   "category": "Khác",
+   "amount": 33000,
+   "note": "Bổ sung theo đối chiếu số dư thẻ 14/12",
+   "source": "Techcombank",
+   "review": false,
+   "payer": "a",
+   "split": "a",
+   "custom": 0,
+   "settlementId": null,
+   "reimburseId": null
+  },
+  {
+   "id": "rc1214-e4",
+   "date": "2026-12-05",
+   "description": "Ăn trưa",
+   "category": "Ăn uống",
+   "amount": 80760,
+   "note": "Bổ sung theo đối chiếu số dư thẻ 14/12",
+   "source": "Techcombank",
+   "review": false,
+   "payer": "a",
+   "split": "a",
+   "custom": 0,
+   "settlementId": null,
+   "reimburseId": null
+  },
+  {
+   "id": "rc1214-e5",
+   "date": "2026-12-05",
+   "description": "Ăn trưa",
+   "category": "Ăn uống",
+   "amount": 83457,
+   "note": "Bổ sung theo đối chiếu số dư thẻ 14/12",
+   "source": "Techcombank",
+   "review": false,
+   "payer": "a",
+   "split": "a",
+   "custom": 0,
+   "settlementId": null,
+   "reimburseId": null
+  },
+  {
+   "id": "rc1214-e6",
+   "date": "2026-12-06",
+   "description": "Ăn trưa",
+   "category": "Ăn uống",
+   "amount": 49200,
+   "note": "Bổ sung theo đối chiếu số dư thẻ 14/12",
+   "source": "Techcombank",
+   "review": false,
+   "payer": "a",
+   "split": "a",
+   "custom": 0,
+   "settlementId": null,
+   "reimburseId": null
+  },
+  {
+   "id": "rc1214-e7",
+   "date": "2026-12-07",
+   "description": "Siêu thị",
+   "category": "Đi chợ",
+   "amount": 67250,
+   "note": "Bổ sung theo đối chiếu số dư thẻ 14/12",
+   "source": "VPB",
+   "review": false,
+   "payer": "a",
+   "split": "a",
+   "custom": 0,
+   "settlementId": null,
+   "reimburseId": null
+  }
+ ],
+ "setSource": [
+  {
+   "id": "99ae1838-258a-4073-b2c5-b14170d9df3d",
+   "source": "TCB 016"
+  },
+  {
+   "id": "5be639ba-a56d-4019-8f65-437ee005bd15",
+   "source": "TCB 016"
+  },
+  {
+   "id": "1763a3e5-37ee-48b0-ae71-afd4e399aa1c",
+   "source": "TCB 016"
+  }
+ ],
+ "fixedPaid": [
+  {
+   "id": "1928623b-0780-4499-8f92-4534dae42369",
+   "split": [
+    {
+     "source": "TCB 016",
+     "amount": 573249
+    }
+   ]
+  },
+  {
+   "id": "d156276c-b51e-40bc-82cf-82f359dbcd05",
+   "split": [
+    {
+     "source": "TCB 016",
+     "amount": 808446
+    }
+   ]
+  },
+  {
+   "id": "d1198f64-b594-4d30-912c-1bc7648dd08b",
+   "split": [
+    {
+     "source": "TCB 016",
+     "amount": 429937
+    }
+   ]
+  },
+  {
+   "id": "88bd9bf1-59a7-4121-98c0-37ccbfe5cc73",
+   "split": [
+    {
+     "source": "TCB 016",
+     "amount": 577461
+    }
+   ]
+  },
+  {
+   "id": "9cdd0c62-3d7e-4a20-8c04-d6d52490d6cd",
+   "split": [
+    {
+     "source": "TCB 016",
+     "amount": 358281
+    }
+   ]
+  },
+  {
+   "id": "e95089aa-5ef3-4874-80ca-17b7170970f8",
+   "split": [
+    {
+     "source": "TCB 016",
+     "amount": 3944028
+    }
+   ]
+  },
+  {
+   "id": "e6051301-7d86-495d-a925-3ecbf724b3d0",
+   "split": [
+    {
+     "source": "ACB",
+     "amount": 2388118
+    }
+   ]
+  },
+  {
+   "id": "fe75ab6f-118a-4620-887d-0e7827516147",
+   "split": [
+    {
+     "source": "ACB",
+     "amount": 437443
+    }
+   ]
+  },
+  {
+   "id": "084196f9-d68a-47fe-a772-6167c21d80cb",
+   "split": [
+    {
+     "source": "ACB",
+     "amount": 2846000
+    }
+   ]
+  },
+  {
+   "id": "2d614311-4128-4836-9c5a-52e5bd0e3d35",
+   "split": [
+    {
+     "source": "ACB",
+     "amount": 3452727
+    }
+   ]
+  },
+  {
+   "id": "7b011a7e-9ac5-4dbd-9c50-81f0fe398397",
+   "split": [
+    {
+     "source": "Momo trả sau",
+     "amount": 195000
+    }
+   ]
+  },
+  {
+   "id": "7ebbb42b-a8cc-4cb1-a5d2-f47e6d0e2e29",
+   "split": [
+    {
+     "source": "Momo trả sau",
+     "amount": 152000
+    }
+   ]
+  }
+ ],
+ "adjustments": [
+  {
+   "id": "rc1214-01",
+   "source": "TCB 990",
+   "date": "2026-11-25",
+   "amount": -4452388,
+   "note": "Chuyển TCB 990 → TCB 016"
+  },
+  {
+   "id": "rc1214-02",
+   "source": "TCB 016",
+   "date": "2026-11-25",
+   "amount": 4452388,
+   "note": "Nhận từ TCB 990"
+  },
+  {
+   "id": "rc1214-03",
+   "source": "TCB 990",
+   "date": "2026-11-25",
+   "amount": -1000000,
+   "note": "Chuyển TCB 990 → ACB"
+  },
+  {
+   "id": "rc1214-04",
+   "source": "ACB",
+   "date": "2026-11-25",
+   "amount": 1000000,
+   "note": "Nhận từ TCB 990"
+  },
+  {
+   "id": "rc1214-05",
+   "source": "TCB 990",
+   "date": "2026-12-07",
+   "amount": -2791561,
+   "note": "Chuyển TCB 990 → ACB (trả Shinhan)"
+  },
+  {
+   "id": "rc1214-06",
+   "source": "ACB",
+   "date": "2026-12-07",
+   "amount": 2791561,
+   "note": "Nhận từ TCB 990"
+  },
+  {
+   "id": "rc1214-07",
+   "source": "TCB 990",
+   "date": "2026-11-28",
+   "amount": -5786,
+   "note": "Chênh số tiền trả Vikki: sao kê 2.100.000, app 2.094.214"
+  },
+  {
+   "id": "rc1214-08",
+   "source": "TCB 016",
+   "date": "2026-12-01",
+   "amount": -9384,
+   "note": "Chênh SEasy 01/12: sao kê 2.756.758, app 2.747.374"
+  },
+  {
+   "id": "rc1214-09",
+   "source": "TCB 016",
+   "date": "2026-11-25",
+   "amount": -564,
+   "note": "Chênh SEasy 25/11: sao kê 2.125.567, app 2.125.003"
+  },
+  {
+   "id": "rc1214-10",
+   "source": "TCB 990",
+   "date": "2026-12-13",
+   "amount": -3453000,
+   "note": "Chuyển TCB 990 → ACB (trả MOMO)"
+  },
+  {
+   "id": "rc1214-11",
+   "source": "ACB",
+   "date": "2026-12-13",
+   "amount": 3453000,
+   "note": "Nhận từ TCB 990"
+  },
+  {
+   "id": "rc1214-12",
+   "source": "ACB",
+   "date": "2026-12-01",
+   "amount": 222,
+   "note": "HDSaison: sao kê ACB trả 635.778, app 636.000"
+  },
+  {
+   "id": "rc1214-13",
+   "source": "ACB",
+   "date": "2026-12-02",
+   "amount": 13,
+   "note": "Lãi nhập vốn ACB"
+  },
+  {
+   "id": "rc1214-14",
+   "source": "ACB",
+   "date": "2026-11-28",
+   "amount": -99000,
+   "note": "Nạp ví MoMo 99.000 (28/11), chưa rõ chi gì"
+  },
+  {
+   "id": "rc1214-15",
+   "source": "ACB",
+   "date": "2026-12-07",
+   "amount": -17000,
+   "note": "Chênh thẻ Shinhan: sao kê ACB 454.443, app 437.443"
+  },
+  {
+   "id": "rc1214-16",
+   "source": "ACB",
+   "date": "2026-11-24",
+   "amount": -865,
+   "note": "Chênh TPB: sao kê ACB nạp MoMo 2.846.865, app 2.846.000"
+  },
+  {
+   "id": "rc1214-s-TCB016",
+   "source": "TCB 016",
+   "date": "2026-12-14",
+   "amount": -100,
+   "note": "Chênh 100đ số dư đầu kỳ 20/11"
+  },
+  {
+   "id": "rc1214-s-CakeBank",
+   "source": "Cake Bank",
+   "date": "2026-12-14",
+   "amount": 205,
+   "note": "Chênh nhỏ so với số dư thực tế 14/12"
+  },
+  {
+   "id": "rc1214-s-Techcombank",
+   "source": "Techcombank",
+   "date": "2026-12-14",
+   "amount": 533655,
+   "note": "Còn thiếu 533.655đ dư nợ so với số dư thẻ 14/12, chưa rõ khoản chi"
+  },
+  {
+   "id": "rc1214-s-ThCake",
+   "source": "Thẻ Cake",
+   "date": "2026-12-14",
+   "amount": -48061,
+   "note": "App đang dư 48.061đ dư nợ so với số dư thẻ 14/12"
+  },
+  {
+   "id": "rc1214-s-VPB",
+   "source": "VPB",
+   "date": "2026-12-14",
+   "amount": 986488,
+   "note": "Còn thiếu 986.488đ dư nợ so với số dư thẻ 14/12, chưa rõ khoản chi"
+  },
+  {
+   "id": "rc1214-s-HDSaison",
+   "source": "HDSaison",
+   "date": "2026-12-14",
+   "amount": 222,
+   "note": "Còn thiếu 222đ dư nợ so với số dư thẻ 14/12, chưa rõ khoản chi"
+  },
+  {
+   "id": "rc1214-s-TPB",
+   "source": "TPB",
+   "date": "2026-12-14",
+   "amount": 994011,
+   "note": "Còn thiếu 994.011đ dư nợ so với số dư thẻ 14/12, chưa rõ khoản chi"
+  },
+  {
+   "id": "rc1214-s-Momotrsau",
+   "source": "Momo trả sau",
+   "date": "2026-12-14",
+   "amount": 213763,
+   "note": "Còn thiếu 213.763đ dư nợ so với số dư thẻ 14/12, chưa rõ khoản chi"
+  }
+ ]
+}
